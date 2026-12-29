@@ -63,10 +63,46 @@ public class ChatService {
 
     public String chat(String message) {
 
+        if (!isCleaningRelated(message)) {
+            return "Please ask questions related to our cleaning services.";
+        }
+
         return chatClient.prompt()
                 .system(SYSTEM_PROMPT)
                 .user(message)
                 .call()
                 .content();
+    }
+
+    private boolean isCleaningRelated(String message) {
+
+        String classification = chatClient.prompt()
+                .system("""
+                You are an intent classifier for a
+                cleaning company.
+
+                Classify the customer message.
+
+                RELATED: Questions about cleaning,
+                cleaning services, prices, quotations,
+                bookings, service locations or greetings.
+
+                UNRELATED: General knowledge, politics,
+                entertainment, geography or other topics
+                unrelated to the cleaning business.
+
+                Return only RELATED or UNRELATED.
+                Do not answer the customer's question.
+                """)
+                .user(message)
+                .call()
+                .content();
+
+
+        return "RELATED".equalsIgnoreCase(
+                classification == null
+                        ? ""
+                        : classification.trim()
+        );
     }
 }
