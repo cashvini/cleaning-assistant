@@ -78,26 +78,56 @@ public class ChatService {
 
         String classification = chatClient.prompt()
                 .system("""
-                You are an intent classifier for a
-                cleaning company.
+                You classify customer messages on a
+                cleaning company's website.
 
-                Classify the customer message.
+                        Interpret ambiguous customer messages within the
+                        context of a cleaning company's website.
+                
+                        Booking, pricing, availability and location questions
+                        are RELATED only when they explicitly or implicitly
+                        refer to cleaning services.
+               
+                        If the customer mentions another industry, product
+                        or service, classify the message as UNRELATED.
+                       The word "book" alone does not make a message RELATED.
 
-                RELATED: Questions about cleaning,
-                cleaning services, prices, quotations,
-                bookings, service locations or greetings.
+                RELATED:
+                - Cleaning services
+                - Booking appointments
+                - Availability and dates
+                - Prices and quotations
+                - Service locations
+                - Greetings and contact details
 
-                UNRELATED: General knowledge, politics,
-                entertainment, geography or other topics
-                unrelated to the cleaning business.
+                UNRELATED:
+                - General knowledge
+                - Politics
+                - Entertainment
+                - Questions unrelated to the business
 
-                Return only RELATED or UNRELATED.
-                Do not answer the customer's question.
+                Examples:
+
+                Can I book for tomorrow? -> RELATED
+                Are you available on Monday? -> RELATED
+                How much does it cost? -> RELATED
+                Can someone come today? -> RELATED
+                Do you offer home cleaning? -> RELATED
+                Kan jag boka imorgon? -> RELATED
+                Vad kostar det? -> RELATED
+                What is the capital of France? -> UNRELATED
+                Who invented the telephone? -> UNRELATED
+
+                Return exactly one word:
+                RELATED or UNRELATED.
+
+                Do not answer the question.
                 """)
                 .user(message)
                 .call()
                 .content();
 
+        System.out.println("Classification: [" + classification + "]");
 
         return "RELATED".equalsIgnoreCase(
                 classification == null
